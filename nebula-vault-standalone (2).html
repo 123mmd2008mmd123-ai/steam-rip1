@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8"><meta name="theme-color" content="#080705"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nebula Vault</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Cinzel:wght@500;700&family=Reem+Kufi:wght@500;700&display=swap">
+<style>
+/* Layout: obsidian ground with drifting gold dust; hero, featured spotlight, card grid; game page is one column ending in the download plate. */
+:root {
+  --bg: #080705; --ink: #0d0b07; --panel: #14110b; --panel2: #1c1710; --line: #3b2f16;
+  --gold: #e8b94c; --gold-hi: #f8dc8a; --mustard: #a97c18; --deep: #6e500d; --ember: #d0602a; --jade: #47c0a8;
+  --fg: #f7f0dd; --muted: #b4a888;
+  --gold-grad: linear-gradient(135deg, #f8dc8a 0%, #e8b94c 42%, #a97c18 100%);
+  --font-display: "Cinzel", "Reem Kufi", "Cairo", serif;
+  --font-body: "Cairo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.65;
+  padding-block: 0 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100vh; overflow-x: hidden;
+  background-image: radial-gradient(1000px 520px at 50% -140px, rgba(232, 185, 76, .20), transparent 70%), radial-gradient(600px 400px at 100% 30%, rgba(169, 124, 24, .10), transparent 70%), radial-gradient(500px 400px at 0% 60%, rgba(208, 96, 42, .07), transparent 70%);
+  background-repeat: no-repeat;
+}
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+#fx { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+#glow { position: fixed; left: 0; top: 0; width: 500px; height: 500px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .4s; background: radial-gradient(circle, rgba(248, 220, 138, .14), transparent 65%); will-change: transform; }
+#prog { position: fixed; left: 0; top: 0; height: 3px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: var(--gold-grad); z-index: 50; box-shadow: 0 0 12px rgba(232, 185, 76, .7); }
+#root { position: relative; z-index: 1; }
+.wrap { max-width: 1120px; margin: 0 auto; min-width: 0; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 18px; flex-wrap: wrap; position: relative; }
+.bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--mustard), transparent); }
+.brand { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 12px; }
+[dir="ltr"] .brand { letter-spacing: .14em; text-transform: uppercase; }
+.brand i { width: 16px; height: 16px; transform: rotate(45deg); background: var(--gold-grad); box-shadow: 0 0 18px rgba(232, 185, 76, .7); border-radius: 2px; position: relative; flex: none; }
+.brand i::after { content: ""; position: absolute; inset: 4px; background: var(--bg); }
+.nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: rgba(20, 17, 11, .8); color: var(--fg); cursor: pointer; font-weight: 600; position: relative; overflow: hidden; transition: border-color .25s, box-shadow .25s, color .25s, transform .25s; }
+.btn:hover { border-color: var(--gold); box-shadow: 0 0 24px rgba(232, 185, 76, .3); color: var(--gold-hi); }
+.btn.primary { background: var(--gold-grad); color: #1a1204; border-color: transparent; font-weight: 800; }
+.btn.primary:hover { color: #1a1204; box-shadow: 0 0 34px rgba(232, 185, 76, .6); transform: translateY(-1px); }
+.btn.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .55) 50%, transparent 70%); transform: translateX(-120%); transition: transform .7s; }
+.btn.primary:hover::after { transform: translateX(120%); }
+.btn.danger { border-color: #7a3417; }
+.btn.danger:hover { border-color: var(--ember); box-shadow: 0 0 18px rgba(208, 96, 42, .35); color: #f0a37a; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+.intro { padding: 54px 0 14px; max-width: 860px; }
+.eyebrow { display: flex; align-items: center; gap: 14px; color: var(--gold); font-size: .85rem; margin-bottom: 18px; }
+.eyebrow::before { content: ""; width: 46px; height: 1px; background: var(--gold-grad); }
+.eyebrow b { font-family: var(--font-display); font-size: 1.4rem; color: var(--gold-hi); }
+[dir="ltr"] .eyebrow span { letter-spacing: .2em; text-transform: uppercase; }
+.intro h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 7vw, 4.4rem); line-height: 1.12; margin: 0 0 16px; text-wrap: balance;
+  background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 6px 30px rgba(232, 185, 76, .25)); }
+[dir="ltr"] .intro h1 { letter-spacing: .02em; }
+.intro p { margin: 0; color: var(--muted); font-size: 1.1rem; max-width: 56ch; }
+
+.tools { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin: 30px 0 24px; }
+.search { flex: 1 1 280px; min-width: 0; padding: 14px 22px; border-radius: 999px; border: 1px solid var(--line); background: rgba(20, 17, 11, .85); color: var(--fg); font-size: 1rem; }
+.search::placeholder { color: #8d826a; }
+.search:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 4px rgba(232, 185, 76, .18), 0 0 30px rgba(232, 185, 76, .2); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: .92rem; color: var(--muted); transition: all .25s; }
+.chip:hover { color: var(--gold-hi); border-color: var(--mustard); }
+.chip.on { color: #1a1204; background: var(--gold-grad); border-color: transparent; font-weight: 700; box-shadow: 0 0 18px rgba(232, 185, 76, .4); }
+
+.feature { --mx: 50%; --my: 50%; position: relative; display: grid; grid-template-columns: 1.25fr 1fr; border-radius: 20px; overflow: hidden; margin-bottom: 26px; isolation: isolate; min-height: 340px;
+  background: linear-gradient(160deg, var(--panel2), var(--ink)); box-shadow: 0 30px 80px -30px rgba(232, 185, 76, .35); transition: box-shadow .4s, transform .4s; animation: rise .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+.feature::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: radial-gradient(260px circle at var(--mx) var(--my), var(--gold-hi), transparent 70%), linear-gradient(135deg, var(--mustard), var(--line) 40%, var(--deep));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.feature:hover { box-shadow: 0 40px 100px -30px rgba(232, 185, 76, .55); transform: translateY(-3px); }
+.feature .f-art { position: relative; overflow: hidden; min-height: 220px; }
+.feature .f-art .cover { position: absolute; inset: 0; aspect-ratio: auto; height: 100%; transition: transform 1.2s ease; }
+.feature:hover .f-art .cover { transform: scale(1.07); }
+.feature .f-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 40%, var(--ink)); }
+[dir="rtl"] .feature .f-art::after { background: linear-gradient(270deg, transparent 40%, var(--ink)); }
+.f-body { padding: 34px; display: flex; flex-direction: column; gap: 14px; justify-content: center; position: relative; z-index: 2; min-width: 0; }
+.kick { color: var(--gold); font-size: .8rem; font-weight: 700; }
+[dir="ltr"] .kick { letter-spacing: .24em; text-transform: uppercase; }
+.f-body h2 { font-family: var(--font-display); margin: 0; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.15; overflow-wrap: anywhere; color: var(--gold-hi); }
+.f-body p { margin: 0; color: #d9cfb2; }
+.f-body .btn { align-self: flex-start; margin-top: 6px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: none; } }
+.card { --mx: 50%; --my: 50%; position: relative; display: flex; flex-direction: column; border-radius: 16px; background: linear-gradient(170deg, var(--panel2), var(--panel)); overflow: hidden; isolation: isolate;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .2s ease-out, box-shadow .35s;
+  animation: rise .7s cubic-bezier(.2, .7, .2, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.card::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(260px circle at var(--mx) var(--my), rgba(248, 220, 138, .22), transparent 65%); }
+.card::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: radial-gradient(170px circle at var(--mx) var(--my), var(--gold-hi), transparent 70%), linear-gradient(135deg, var(--deep), var(--line));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.card:hover { box-shadow: 0 24px 60px -16px rgba(232, 185, 76, .5); }
+.card:hover::before { opacity: 1; }
+.cover-box { position: relative; overflow: hidden; }
+.cover-box::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(8, 7, 5, .85)); pointer-events: none; }
+.cover { aspect-ratio: 16 / 10; width: 100%; max-width: 100%; display: grid; place-items: center; overflow: hidden; position: relative; transition: transform .6s ease; }
+.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover .mono, .banner .mono, .th .mono { font-family: var(--font-display); font-weight: 700; color: rgba(248, 220, 138, .92); text-shadow: 0 4px 24px rgba(0, 0, 0, .5); }
+.cover .mono { font-size: 2.8rem; }
+.card:hover .cover { transform: scale(1.1); }
+.card .meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; position: relative; }
+.ttl { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.card h3 { margin: 0; font-weight: 700; font-size: 1.08rem; overflow-wrap: anywhere; }
+.go { color: var(--gold); transition: transform .3s; flex: none; }
+.card:hover .go { transform: translateX(4px); }
+[dir="rtl"] .go { transform: scaleX(-1); }
+[dir="rtl"] .card:hover .go { transform: scaleX(-1) translateX(4px); }
+.tag { align-self: flex-start; font-size: .76rem; padding: 2px 11px; border-radius: 99px; background: rgba(232, 185, 76, .1); color: var(--gold-hi); border: 1px solid rgba(232, 185, 76, .35); }
+.tag.sample { background: rgba(208, 96, 42, .12); color: #f0a37a; border-color: rgba(208, 96, 42, .4); }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.state { padding: 54px 18px; text-align: center; border: 1px dashed var(--mustard); border-radius: 16px; color: var(--muted); }
+.state h2 { font-family: var(--font-display); color: var(--gold-hi); margin: 0 0 8px; }
+.foot { margin-top: 56px; padding-top: 26px; color: var(--muted); font-size: .92rem; text-align: center; border-top: 1px solid; border-image: linear-gradient(90deg, transparent, var(--mustard), transparent) 1; }
+.foot a { color: var(--gold-hi); text-decoration: underline; text-underline-offset: 4px; }
+
+.back { display: inline-flex; gap: 6px; color: var(--muted); margin: 8px 0 16px; transition: color .2s; }
+.back:hover { color: var(--gold-hi); }
+.banner { border-radius: 20px; overflow: hidden; aspect-ratio: 21 / 9; max-width: 100%; position: relative; display: grid; place-items: center; border: 1px solid var(--mustard); box-shadow: 0 30px 90px -30px rgba(232, 185, 76, .5), inset 0 0 0 1px rgba(248, 220, 138, .12); animation: rise .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(8, 7, 5, .65)); pointer-events: none; }
+.banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banner .mono { font-size: clamp(3rem, 12vw, 6rem); }
+.gh { margin: 26px 0 6px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.gh h1 { font-family: var(--font-display); margin: 0; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.15; overflow-wrap: anywhere; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sec { margin-top: 40px; }
+.sec h2 { font-family: var(--font-display); font-size: 1.2rem; margin: 0 0 16px; display: flex; align-items: center; gap: 12px; color: var(--gold-hi); }
+.sec h2::before { content: ""; width: 9px; height: 9px; transform: rotate(45deg); background: var(--gold-grad); box-shadow: 0 0 12px rgba(232, 185, 76, .7); flex: none; }
+.sec h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--mustard), transparent); }
+[dir="rtl"] .sec h2::after { background: linear-gradient(270deg, var(--mustard), transparent); }
+.desc { max-width: 68ch; white-space: pre-line; color: #e2d9be; margin: 0; overflow-wrap: anywhere; font-size: 1.05rem; }
+.reqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.req { background: linear-gradient(165deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; min-width: 0; }
+.req h3 { margin: 0 0 8px; font-size: .95rem; color: var(--muted); }
+[dir="ltr"] .req h3 { text-transform: uppercase; letter-spacing: .18em; }
+.req.rec { border-color: var(--mustard); box-shadow: 0 0 44px -18px rgba(232, 185, 76, .6); }
+.req.rec h3 { color: var(--gold-hi); }
+.req dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0 18px; }
+.req dt, .req dd { padding: 9px 0; border-bottom: 1px dashed rgba(169, 124, 24, .35); margin: 0; }
+.req dt:nth-last-of-type(1), .req dd:nth-last-of-type(1) { border-bottom: 0; }
+.req dt { color: var(--muted); }
+.req dd { overflow-wrap: anywhere; }
+.shots { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 10px; min-width: 0; scrollbar-width: thin; scrollbar-color: var(--mustard) transparent; }
+.shot { flex: 0 0 min(88%, 560px); scroll-snap-align: center; border-radius: 14px; overflow: hidden; border: 1px solid var(--mustard); aspect-ratio: 16 / 9; background: var(--panel); box-shadow: 0 14px 40px -18px rgba(232, 185, 76, .5); }
+.shot img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.shot:hover img { transform: scale(1.05); }
+.snav { display: flex; gap: 8px; margin-top: 10px; }
+.dl { margin-top: 56px; padding: 36px; border-radius: 22px; border: 1px solid var(--mustard); display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;
+  background: radial-gradient(600px 200px at 50% 0%, rgba(232, 185, 76, .2), transparent 70%), linear-gradient(160deg, var(--panel2), var(--ink)); box-shadow: 0 0 80px -20px rgba(232, 185, 76, .5); }
+.dl p { margin: 0; color: var(--muted); max-width: 46ch; }
+.dl .btn { font-size: 1.1rem; padding: 16px 34px; }
+
+.panel { background: linear-gradient(165deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.row { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.row:last-child { border-bottom: 0; }
+.row .nm { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.row .th { width: 64px; height: 40px; border-radius: 6px; overflow: hidden; flex: none; display: grid; place-items: center; font-weight: 700; }
+.row .th img { width: 100%; height: 100%; object-fit: cover; }
+.row b { overflow-wrap: anywhere; }
+.acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { color: var(--muted); font-size: .9rem; }
+.inp { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); background: #0a0805; min-width: 0; }
+.inp:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgba(232, 185, 76, .2); }
+textarea.inp { min-height: 130px; resize: vertical; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.fs { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 12px; min-width: 0; margin: 0; }
+.fs legend { padding: 0 8px; color: var(--gold); font-weight: 600; }
+.fs.rec legend { color: var(--gold-hi); }
+.thumbs { display: flex; gap: 10px; flex-wrap: wrap; }
+.thumb { position: relative; width: 120px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--mustard); max-width: 100%; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb button { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; border: 0; background: rgba(8, 7, 5, .85); cursor: pointer; line-height: 1; }
+.msg { color: var(--jade); min-height: 1.4em; }
+.msg.err { color: #f0a37a; }
+.note { color: var(--muted); font-size: .9rem; margin: 0; }
+
+[dir="rtl"] .back span { transform: scaleX(-1); }
+#bg { position: fixed; inset: -24px; z-index: -1; background-size: cover; background-position: center; opacity: 0; transition: opacity .6s, filter .3s; }
+#bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 7, 5, calc(var(--dim, .55) - .1)), rgba(8, 7, 5, var(--dim, .55)) 55%, rgba(8, 7, 5, calc(var(--dim, .55) + .25))); }
+.hero { position: relative; margin-bottom: 30px; }
+.hero-stack { display: grid; border-radius: 20px; overflow: hidden; border: 1px solid var(--mustard); box-shadow: 0 30px 90px -30px rgba(232, 185, 76, .5); animation: rise .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+.hero .feature.slide { grid-area: 1 / 1; margin: 0; border-radius: 0; box-shadow: none; animation: none; transform: none; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility .9s; }
+.hero .feature.slide::after { display: none; }
+.hero .feature.slide.on { opacity: 1; visibility: visible; z-index: 1; }
+.hero .feature:hover { transform: none; box-shadow: none; }
+.hero .slide.on .f-art .cover { animation: kb 10s ease-out forwards; }
+@keyframes kb { from { transform: scale(1); } to { transform: scale(1.12); } }
+.hero .f-body { padding-bottom: 58px; }
+.hero-ctl { position: absolute; inset-inline: 0; bottom: 16px; display: flex; justify-content: center; gap: 8px; z-index: 5; pointer-events: none; }
+.dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(8, 7, 5, .5); cursor: pointer; padding: 0; transition: all .35s; pointer-events: auto; }
+.dot.on { width: 32px; border-radius: 99px; background: var(--gold-grad); border-color: transparent; box-shadow: 0 0 12px rgba(232, 185, 76, .7); }
+.hero-arrow { position: absolute; top: 50%; z-index: 5; width: 44px; height: 44px; margin-top: -22px; border-radius: 50%; border: 1px solid var(--mustard); background: rgba(8, 7, 5, .6); color: var(--gold-hi); cursor: pointer; font-size: 1.5rem; line-height: 1; backdrop-filter: blur(6px); transition: all .25s; }
+.hero-arrow:hover { border-color: var(--gold); box-shadow: 0 0 22px rgba(232, 185, 76, .45); }
+.hero-arrow.prev { inset-inline-start: 12px; }
+.hero-arrow.next { inset-inline-end: 12px; }
+[dir="rtl"] .hero-arrow { transform: scaleX(-1); }
+.hero-prog { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: var(--gold-grad); z-index: 5; border-radius: 0 3px 3px 0; }
+[dir="rtl"] .hero-prog { left: auto; right: 0; transform-origin: 100% 50%; }
+@keyframes hp { to { transform: scaleX(1); } }
+.pager { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 36px; flex-wrap: wrap; direction: ltr; }
+.pg { min-width: 46px; height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(20, 17, 11, .85); color: var(--muted); cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 1rem; transition: all .25s; }
+.pg:hover:not([disabled]) { border-color: var(--gold); color: var(--gold-hi); box-shadow: 0 0 18px rgba(232, 185, 76, .3); }
+.pg.on { background: var(--gold-grad); color: #1a1204; border-color: transparent; box-shadow: 0 0 22px rgba(232, 185, 76, .5); }
+.pg[disabled] { opacity: .35; cursor: not-allowed; }
+.pg-gap { color: var(--muted); padding: 0 2px; }
+.pg-info { width: 100%; text-align: center; color: var(--muted); font-size: .9rem; direction: ltr; }
+.opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.val { font-family: var(--font-display); color: var(--gold-hi); min-width: 3ch; text-align: end; direction: ltr; }
+.range { width: 100%; accent-color: var(--gold); }
+input[type="color"].inp { padding: 4px; height: 46px; cursor: pointer; }
+input[type="checkbox"] { accent-color: var(--gold); width: 18px; height: 18px; }
+label.opt { justify-content: flex-start; color: var(--fg); }
+@media (max-width: 720px) {
+  .hero-arrow { top: 105px; margin-top: -22px; }
+  .hero .f-body { padding-bottom: 54px; }
+}
+@media (max-width: 720px) {
+  .feature { grid-template-columns: 1fr; }
+  .feature .f-art { min-height: 210px; }
+  .feature .f-art::after, [dir="rtl"] .feature .f-art::after { background: linear-gradient(180deg, transparent 40%, var(--ink)); }
+  .f-body { padding: 22px; }
+  .intro { padding-top: 34px; }
+  .dl { padding: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .card { transform: none !important; }
+}
+</style>
+</head><body>
+<div id="bg" aria-hidden="true"></div><canvas id="fx" aria-hidden="true"></canvas><div id="glow"></div><div id="prog"></div>
+<div id="root" dir="ltr"><div class="wrap" id="app"></div></div>
+
+<script type="application/json" id="cfg">{"complaintsUrl":""}</script>
+<script type="application/json" id="pw">"1aa51592e4ba4b"</script>
+<script type="application/json" id="seed">[{"id": "supertuxkart", "title": "SuperTuxKart", "genre": "Racing", "desc_en": "A free, open-source kart racing game with many tracks, characters and online play.\n\nSample entry: replace this text with your own description.", "desc_ar": "لعبة سباق سيارات كارت مفتوحة المصدر ومجانية، فيها مسارات وشخصيات كثيرة ولعب أونلاين.\n\nمثال: استبدل هذا النص بوصفك الخاص.", "url": "https://supertuxkart.net/Download", "cover": "", "shots": [], "min": {"os": "Windows 10 / Linux", "cpu": "Dual core", "ram": "2 GB", "gpu": "OpenGL 3.3 capable", "storage": "1 GB"}, "rec": {"os": "Windows 10 or newer", "cpu": "Quad core", "ram": "4 GB", "gpu": "Dedicated GPU", "storage": "1 GB"}, "sample": true, "createdAt": 1766200000005}, {"id": "zero-ad", "title": "0 A.D.", "genre": "Strategy", "desc_en": "A free, open-source historical real-time strategy game set in ancient times.\n\nSample entry: replace this text with your own description.", "desc_ar": "لعبة استراتيجية تاريخية مجانية ومفتوحة المصدر تدور أحداثها في العصور القديمة.\n\nمثال: استبدل هذا النص بوصفك الخاص.", "url": "https://play0ad.com/download/", "cover": "", "shots": [], "min": {"os": "Windows 10 / Linux", "cpu": "Dual core", "ram": "4 GB", "gpu": "OpenGL 3.3 capable", "storage": "4 GB"}, "rec": {"os": "Windows 10 or newer", "cpu": "Quad core", "ram": "8 GB", "gpu": "Dedicated GPU", "storage": "4 GB"}, "sample": true, "createdAt": 1766200000004}, {"id": "mindustry", "title": "Mindustry", "genre": "Strategy", "desc_en": "A free, open-source factory-building and tower-defense game.\n\nSample entry: replace this text with your own description.", "desc_ar": "لعبة مجانية ومفتوحة المصدر تجمع بين بناء المصانع والدفاع عن الأبراج.\n\nمثال: استبدل هذا النص بوصفك الخاص.", "url": "https://mindustrygame.github.io/", "cover": "", "shots": [], "min": {"os": "Windows / Linux / Mac", "cpu": "Dual core", "ram": "2 GB", "gpu": "Integrated GPU", "storage": "300 MB"}, "rec": {"os": "Windows 10 or newer", "cpu": "Quad core", "ram": "4 GB", "gpu": "Integrated GPU", "storage": "500 MB"}, "sample": true, "createdAt": 1766200000003}, {"id": "veloren", "title": "Veloren", "genre": "RPG", "desc_en": "A free, open-source multiplayer voxel RPG set in a procedurally generated world.\n\nSample entry: replace this text with your own description.", "desc_ar": "لعبة تقمص أدوار جماعية مجانية ومفتوحة المصدر في عالم يتولد تلقائياً.\n\nمثال: استبدل هذا النص بوصفك الخاص.", "url": "https://veloren.net/", "cover": "", "shots": [], "min": {"os": "Windows 10 / Linux", "cpu": "Quad core", "ram": "8 GB", "gpu": "Vulkan capable", "storage": "2 GB"}, "rec": {"os": "Windows 10 or newer", "cpu": "6 cores", "ram": "16 GB", "gpu": "Dedicated GPU", "storage": "4 GB"}, "sample": true, "createdAt": 1766200000002}, {"id": "xonotic", "title": "Xonotic", "genre": "Shooter", "desc_en": "A free, open-source fast-paced arena first-person shooter.\n\nSample entry: replace this text with your own description.", "desc_ar": "لعبة إطلاق نار سريعة من منظور الشخص الأول، مجانية ومفتوحة المصدر.\n\nمثال: استبدل هذا النص بوصفك الخاص.", "url": "https://xonotic.org/download/", "cover": "", "shots": [], "min": {"os": "Windows / Linux / Mac", "cpu": "Dual core", "ram": "2 GB", "gpu": "OpenGL 2.0 capable", "storage": "1 GB"}, "rec": {"os": "Windows 10 or newer", "cpu": "Quad core", "ram": "4 GB", "gpu": "Dedicated GPU", "storage": "1 GB"}, "sample": true, "createdAt": 1766200000001}]</script>
+<script>
+const T = {
+  en: {
+    brand: "Nebula Vault", tagline: "Free games. One golden vault.", count: "games in the vault", feat: "Featured", view: "View game", look: "Look & motion", look_bg: "Background image", look_dim: "Darkness %", look_blur: "Blur", look_shape: "Moving shapes", sh_dust: "Gold dust", sh_stars: "Sparkles", sh_diamonds: "Diamonds", sh_orbs: "Glow orbs", sh_streaks: "Light streaks", sh_off: "Off", look_c1: "Main color", look_c2: "Second color", look_count: "Amount", look_speed: "Speed", look_size: "Size", look_auto: "Auto-rotate the top slider", look_every: "Seconds per slide", look_save: "Save look", look_reset: "Reset look", look_saved: "Saved. Download the site file to keep it.", sub: "A library of games that are free and legal to download. Every download button goes to the official source.",
+    search: "Search games", all: "All", loading: "Loading the vault…", unreachable: "Can't reach the game data yet. Check your connection and keep this page open.",
+    empty_t: "The vault is empty", empty_p: "No games have been added yet.", add_first: "Add the first game",
+    back: "All games", desc: "About this game", req: "System requirements", min: "Minimum", rec: "Recommended",
+    os: "OS", cpu: "Processor", ram: "Memory", gpu: "Graphics", storage: "Storage",
+    shots: "Screenshots", prev: "Previous", next: "Next", download: "Download", dl_note: "This opens the official download page.", no_link: "No download link yet",
+    admin: "Admin", games: "Games", sample: "Sample", noresult: "No games match your search.", notfound: "That game doesn't exist.",
+    foot: "Search and enjoy. Everything you need is here.", complaints: "Complaints", admin_link: "Admin login", c_label: "Complaints link (https:// or mailto:)", c_help: "Visitors tap Complaints in the footer and this link opens. You read the complaints in the app behind it, such as a form, WhatsApp or email.", c_bad: "The link must start with https:// or mailto:", c_saved: "Saved. Download the site file to keep it.", c_save: "Save link", c_none: "The complaints link isn't set up yet.", c_open: "Open complaints",
+    export: "Download site file", lock: "Lock", pw_title: "Admin password", pw_prompt: "Enter the password", pw_enter: "Unlock", pw_wrong: "Wrong password.", pw_change: "Change password", pw_new: "New password", pw_confirm: "Repeat the new password", pw_save: "Save password", pw_changed: "Password changed. Download the site file to keep it.", pw_mismatch: "The two passwords don't match.", pw_short: "Use at least 4 characters.", admin_note: "Changes are saved in this browser only. Download the site file and upload it to your host so everyone sees them.", a_title: "Manage games", add: "Add game", edit: "Edit", del: "Delete", confirm: "Confirm delete", cancel: "Cancel", save: "Save game", saving: "Saving…",
+    f_title: "Game name", f_genre: "Genre (for example Racing)", f_en: "Description in English", f_ar: "Description in Arabic", f_url: "Official download link (https://…)",
+    f_cover: "Cover image", f_shots: "Screenshots", up_note: "Images upload only for editors of this page.", uploading: "Uploading…", pick: "Choose image", pick_many: "Choose images",
+    locked: "Admin only", locked_p: "Open this page signed in as its owner or an editor to manage games.", view_site: "View site", err_save: "Couldn't save. Try again.", err_up: "Couldn't upload that image.",
+    new_game: "New game", edit_game: "Edit game", saved: "Saved.", f_url_bad: "The link must start with https://", f_name_req: "Enter a game name."
+  },
+  ar: {
+    brand: "خزانة نيبولا", tagline: "ألعاب مجانية، في خزانة ذهبية.", count: "لعبة في الخزانة", feat: "مميّزة", view: "عرض اللعبة", look: "المظهر والحركة", look_bg: "صورة الخلفية", look_dim: "التعتيم %", look_blur: "التمويه", look_shape: "الأشكال المتحركة", sh_dust: "غبار ذهبي", sh_stars: "لمعان", sh_diamonds: "معينات", sh_orbs: "كرات ضوء", sh_streaks: "خطوط ضوء", sh_off: "إيقاف", look_c1: "اللون الأساسي", look_c2: "اللون الثاني", look_count: "الكمية", look_speed: "السرعة", look_size: "الحجم", look_auto: "تدوير السلايدر العلوي تلقائياً", look_every: "ثواني لكل لعبة", look_save: "حفظ المظهر", look_reset: "إعادة المظهر الافتراضي", look_saved: "تم الحفظ. نزّل ملف الموقع لتثبيته.", sub: "مكتبة ألعاب مجانية ومسموح تنزيلها قانونياً. كل زر تنزيل يفتح المصدر الرسمي.",
+    search: "ابحث عن لعبة", all: "الكل", loading: "جارٍ تحميل الخزانة…", unreachable: "تعذر الوصول إلى بيانات الألعاب حالياً. تحقق من اتصالك وأبقِ الصفحة مفتوحة.",
+    empty_t: "الخزانة فارغة", empty_p: "لم تتم إضافة أي لعبة بعد.", add_first: "أضف أول لعبة",
+    back: "كل الألعاب", desc: "عن اللعبة", req: "متطلبات التشغيل", min: "الحد الأدنى", rec: "الموصى به",
+    os: "النظام", cpu: "المعالج", ram: "الذاكرة", gpu: "كرت الشاشة", storage: "المساحة",
+    shots: "لقطات من اللعبة", prev: "السابق", next: "التالي", download: "تنزيل", dl_note: "يفتح صفحة التنزيل الرسمية.", no_link: "لا يوجد رابط تنزيل بعد",
+    admin: "التعديل", games: "الألعاب", sample: "مثال", noresult: "لا توجد ألعاب مطابقة لبحثك.", notfound: "هذه اللعبة غير موجودة.",
+    foot: "ابحث واستمتع، كل ما تحتاجه موجود هنا.", complaints: "الشكاوى", admin_link: "دخول الإدارة", c_label: "رابط الشكاوى (https:// أو mailto:)", c_help: "الزائر يضغط على الشكاوى في أسفل الصفحة فيفتح هذا الرابط. وأنت تقرأ الشكاوى من التطبيق الذي وراءه، مثل نموذج أو واتساب أو بريد.", c_bad: "يجب أن يبدأ الرابط بـ https:// أو mailto:", c_saved: "تم الحفظ. نزّل ملف الموقع لتثبيته.", c_save: "حفظ الرابط", c_none: "رابط الشكاوى لم يُضبط بعد.", c_open: "فتح الشكاوى",
+    export: "تنزيل ملف الموقع", lock: "قفل", pw_title: "كلمة سر التعديل", pw_prompt: "اكتب كلمة السر", pw_enter: "فتح", pw_wrong: "كلمة السر غير صحيحة.", pw_change: "تغيير كلمة السر", pw_new: "كلمة السر الجديدة", pw_confirm: "أعد كتابة كلمة السر الجديدة", pw_save: "حفظ كلمة السر", pw_changed: "تم تغيير كلمة السر. نزّل ملف الموقع لتثبيتها.", pw_mismatch: "كلمتا السر غير متطابقتين.", pw_short: "استخدم 4 أحرف على الأقل.", admin_note: "التعديلات تُحفظ في هذا المتصفح فقط. نزّل ملف الموقع وارفعه على استضافتك ليراها الجميع.", a_title: "إدارة الألعاب", add: "إضافة لعبة", edit: "تعديل", del: "حذف", confirm: "تأكيد الحذف", cancel: "إلغاء", save: "حفظ اللعبة", saving: "جارٍ الحفظ…",
+    f_title: "اسم اللعبة", f_genre: "النوع (مثلاً سباق)", f_en: "الوصف بالإنجليزية", f_ar: "الوصف بالعربية", f_url: "رابط التنزيل الرسمي (https://…)",
+    f_cover: "صورة الغلاف", f_shots: "لقطات الشاشة", up_note: "رفع الصور متاح لمحرري هذه الصفحة فقط.", uploading: "جارٍ الرفع…", pick: "اختر صورة", pick_many: "اختر صوراً",
+    locked: "للمحررين فقط", locked_p: "افتح هذه الصفحة بحساب مالكها أو أحد محرريها لإدارة الألعاب.", view_site: "عرض الموقع", err_save: "تعذر الحفظ. حاول مرة أخرى.", err_up: "تعذر رفع الصورة.",
+    new_game: "لعبة جديدة", edit_game: "تعديل اللعبة", saved: "تم الحفظ.", f_url_bad: "يجب أن يبدأ الرابط بـ https://", f_name_req: "اكتب اسم اللعبة."
+  }
+};
+
+let lang = (function () {
+  try { const s = localStorage.getItem("nv-lang"); if (s === "ar" || s === "en") return s; } catch (e) {}
+  return String(navigator.language || "en").toLowerCase().startsWith("ar") ? "ar" : "en";
+})();
+const t = (k) => (T[lang] && T[lang][k]) || T.en[k] || k;
+
+let games = [], loaded = true, failed = false, canEdit = true, adminOn = unlocked();
+let q = "", genre = "";
+let taps = [];
+function openAdmin() { location.hash = "#admin"; setTimeout(() => { if (route().name !== "admin") render(true); }, 60); }
+let page = 1;
+const PER = 15;
+let heroTimer = null, fxState = null;
+let cfg = { complaintsUrl: "", bg: { image: "", dim: 0.55, blur: 0 }, fx: { shape: "dust", c1: "#e8b94c", c2: "#f8dc8a", count: 70, speed: 1, size: 1 }, hero: { auto: true, every: 5 } };
+const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $app = document.getElementById("app");
+const ID_RE = { test: (s) => typeof s === "string" && /^data:image\/(jpeg|png|webp|gif);base64,/.test(s) };
+
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v === true) el.setAttribute(k, "");
+    else if (v !== false && v != null) el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const blob = (id) => id;
+function cyrb(s) { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16); }
+function pwHash() { try { const l = localStorage.getItem("nv-pw"); if (l) return l; } catch (e) {} try { return JSON.parse(document.getElementById("pw").textContent); } catch (e) { return ""; } }
+function unlocked() { try { return sessionStorage.getItem("nv-ok") === "1"; } catch (e) { return false; } }
+function viewLogin() {
+  const msg = h("div", { class: "msg err", role: "status" });
+  const inp = h("input", { class: "inp", id: "pw-in", type: "password", autocomplete: "current-password", dir: "ltr" });
+  const go = () => {
+    if (cyrb("nv:" + inp.value) === pwHash()) { try { sessionStorage.setItem("nv-ok", "1"); } catch (e) {} adminOn = true; render(true); }
+    else { msg.textContent = t("pw_wrong"); }
+  };
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  $app.replaceChildren(topbar(), h("div", { class: "panel form", style: "max-width:420px;margin:30px auto 0" },
+    h("h1", { style: "font-family:var(--font-display);margin:0;font-size:1.4rem", text: t("pw_title") }),
+    h("div", { class: "field" }, h("label", { for: "pw-in", text: t("pw_prompt") }), inp),
+    h("div", { class: "acts" }, h("button", { class: "btn primary", type: "button", onclick: go }, t("pw_enter")), h("a", { class: "btn", href: "#" }, t("view_site"))), msg));
+  inp.focus();
+}
+function pwPanel() {
+  const a = h("input", { class: "inp", id: "pw-a", type: "password", autocomplete: "new-password", dir: "ltr" });
+  const b = h("input", { class: "inp", id: "pw-b", type: "password", autocomplete: "new-password", dir: "ltr" });
+  const m = h("div", { class: "msg", role: "status" });
+  return h("div", { class: "panel form", style: "margin-top:18px" },
+    h("h2", { style: "margin:0;font-size:1.1rem;font-family:var(--font-display)", text: t("pw_change") }),
+    h("div", { class: "two" }, h("div", { class: "field" }, h("label", { for: "pw-a", text: t("pw_new") }), a), h("div", { class: "field" }, h("label", { for: "pw-b", text: t("pw_confirm") }), b)),
+    h("div", { class: "acts" }, h("button", { class: "btn", type: "button", onclick: () => {
+      m.className = "msg err";
+      if (a.value.length < 4) { m.textContent = t("pw_short"); return; }
+      if (a.value !== b.value) { m.textContent = t("pw_mismatch"); return; }
+      try { localStorage.setItem("nv-pw", cyrb("nv:" + a.value)); m.className = "msg"; m.textContent = t("pw_changed"); a.value = ""; b.value = ""; }
+      catch (e) { m.textContent = t("err_save"); }
+    } }, t("pw_save"))), m);
+}
+const goodUrl = (u) => /^(https:\/\/|mailto:)/i.test(String(u || "").trim());
+function complaintsLink() {
+  const u = String(cfg.complaintsUrl || "").trim(), ok = goodUrl(u);
+  const a = h("a", { href: ok ? u : "#", rel: "noopener noreferrer", onclick: (e) => {
+    if (!ok) { e.preventDefault(); const n = document.getElementById("c-note"); if (n) n.textContent = t("c_none"); }
+  } }, t("complaints"));
+  if (ok && /^https:/i.test(u)) a.setAttribute("target", "_blank");
+  return a;
+}
+function cfgPanel() {
+  const i = h("input", { class: "inp", id: "c-url", type: "url", dir: "ltr", placeholder: "https://…", value: cfg.complaintsUrl || "" });
+  const m = h("div", { class: "msg", role: "status" });
+  return h("div", { class: "panel form", style: "margin-top:18px" },
+    h("h2", { style: "margin:0;font-size:1.1rem;font-family:var(--font-display)", text: t("complaints") }),
+    h("div", { class: "field" }, h("label", { for: "c-url", text: t("c_label") }), i),
+    h("p", { class: "note", text: t("c_help") }),
+    h("div", { class: "acts" },
+      h("button", { class: "btn", type: "button", onclick: () => {
+        const v = i.value.trim(); m.className = "msg err";
+        if (v && !goodUrl(v)) { m.textContent = t("c_bad"); return; }
+        try { const n = Object.assign({}, cfg, { complaintsUrl: v }); localStorage.setItem("nv-cfg", JSON.stringify(n)); cfg = n; m.className = "msg"; m.textContent = t("c_saved"); }
+        catch (e) { m.textContent = t("err_save"); }
+      } }, t("c_save")),
+      goodUrl(cfg.complaintsUrl) ? h("a", { class: "btn", href: String(cfg.complaintsUrl).trim(), target: "_blank", rel: "noopener noreferrer" }, t("c_open")) : null), m);
+}
+const SHAPES = ["dust", "stars", "diamonds", "orbs", "streaks", "off"];
+const clampN = (v, a, b, d) => { v = parseFloat(v); return isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+const hexOk = (v, d) => /^#[0-9a-f]{6}$/i.test(v) ? v : d;
+function mergeCfg(...srcs) {
+  const o = { complaintsUrl: "", bg: { image: "", dim: 0.55, blur: 0 }, fx: { shape: "dust", c1: "#e8b94c", c2: "#f8dc8a", count: 70, speed: 1, size: 1 }, hero: { auto: true, every: 5 } };
+  for (const s of srcs) {
+    if (!s || typeof s !== "object") continue;
+    if (typeof s.complaintsUrl === "string") o.complaintsUrl = s.complaintsUrl;
+    if (s.bg && typeof s.bg === "object") { if (ID_RE.test(s.bg.image)) o.bg.image = s.bg.image; else if (s.bg.image === "") o.bg.image = ""; o.bg.dim = clampN(s.bg.dim, 0, 0.9, o.bg.dim); o.bg.blur = clampN(s.bg.blur, 0, 24, o.bg.blur); }
+    if (s.fx && typeof s.fx === "object") { if (SHAPES.indexOf(s.fx.shape) >= 0) o.fx.shape = s.fx.shape; o.fx.c1 = hexOk(s.fx.c1, o.fx.c1); o.fx.c2 = hexOk(s.fx.c2, o.fx.c2); o.fx.count = clampN(s.fx.count, 0, 150, o.fx.count); o.fx.speed = clampN(s.fx.speed, 0.2, 3, o.fx.speed); o.fx.size = clampN(s.fx.size, 0.5, 3, o.fx.size); }
+    if (s.hero && typeof s.hero === "object") { if (typeof s.hero.auto === "boolean") o.hero.auto = s.hero.auto; o.hero.every = clampN(s.hero.every, 3, 12, o.hero.every); }
+  }
+  return o;
+}
+function applyLook(c) {
+  const bg = document.getElementById("bg");
+  if (bg) {
+    if (c.bg.image && ID_RE.test(c.bg.image)) { bg.style.backgroundImage = 'url("' + c.bg.image + '")'; bg.style.opacity = "1"; }
+    else { bg.style.backgroundImage = "none"; bg.style.opacity = "0"; }
+    bg.style.setProperty("--dim", String(c.bg.dim));
+    bg.style.filter = c.bg.blur > 0 ? "blur(" + c.bg.blur + "px)" : "none";
+  }
+  if (fxState) fxState.configure(c.fx);
+}
+function lookPanel() {
+  const d = mergeCfg(cfg);
+  const m = h("div", { class: "msg", role: "status" });
+  const live = () => applyLook(d);
+  const bgPrev = h("div", { class: "thumbs" });
+  const drawBg = () => bgPrev.replaceChildren(...(d.bg.image ? [h("div", { class: "thumb" }, h("img", { src: d.bg.image, alt: "" }), h("button", { type: "button", "aria-label": t("del"), onclick: () => { d.bg.image = ""; drawBg(); live(); } }, "×"))] : []));
+  const bgIn = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", id: "bg-file", class: "inp", onchange: async (e) => {
+    const f = (e.target.files || [])[0]; e.target.value = ""; if (!f) return;
+    m.className = "msg"; m.textContent = t("uploading");
+    try { d.bg.image = await fileToData(f, 1600, 0.72); drawBg(); live(); m.textContent = ""; } catch (err) { m.className = "msg err"; m.textContent = t("err_up"); }
+  } });
+  const range = (id, label, min, max, step, get, set) => {
+    const out = h("span", { class: "val", text: String(get()) });
+    const inp = h("input", { class: "range", id: id, type: "range", min: min, max: max, step: step, value: get() });
+    inp.addEventListener("input", () => { set(parseFloat(inp.value)); out.textContent = String(get()); live(); });
+    return h("div", { class: "field" }, h("div", { class: "opt" }, h("label", { for: id, text: label }), out), inp);
+  };
+  const color = (id, label, key) => h("div", { class: "field" }, h("label", { for: id, text: label }), h("input", { class: "inp", id: id, type: "color", value: d.fx[key], oninput: (e) => { d.fx[key] = e.target.value; live(); } }));
+  const shapeBox = h("div", { class: "chips" });
+  const drawShapes = () => shapeBox.replaceChildren(...SHAPES.map((sh) => h("button", { class: "chip" + (d.fx.shape === sh ? " on" : ""), type: "button", onclick: () => { d.fx.shape = sh; drawShapes(); live(); } }, t("sh_" + sh))));
+  const auto = h("input", { type: "checkbox", id: "hero-auto" }); auto.checked = !!d.hero.auto; auto.addEventListener("change", () => { d.hero.auto = auto.checked; });
+  const saveBtn = h("button", { class: "btn primary", type: "button", onclick: () => {
+    try { const n = mergeCfg(d, { complaintsUrl: cfg.complaintsUrl }); localStorage.setItem("nv-cfg", JSON.stringify(n)); cfg = n; applyLook(cfg); m.className = "msg"; m.textContent = t("look_saved"); }
+    catch (e) { m.className = "msg err"; m.textContent = t("err_save"); }
+  } }, t("look_save"));
+  const resetBtn = h("button", { class: "btn", type: "button", onclick: () => {
+    try { const n = mergeCfg({ complaintsUrl: cfg.complaintsUrl }); localStorage.setItem("nv-cfg", JSON.stringify(n)); cfg = n; render(true); }
+    catch (e) { m.className = "msg err"; m.textContent = t("err_save"); }
+  } }, t("look_reset"));
+  drawBg(); drawShapes();
+  return h("div", { class: "panel form", style: "margin-top:18px" },
+    h("h2", { style: "margin:0;font-size:1.1rem;font-family:var(--font-display)", text: t("look") }),
+    h("div", { class: "field" }, h("label", { for: "bg-file", text: t("look_bg") }), bgIn, bgPrev),
+    h("div", { class: "two" }, range("bg-dim", t("look_dim"), 0, 90, 5, () => Math.round(d.bg.dim * 100), (v) => { d.bg.dim = v / 100; }), range("bg-blur", t("look_blur"), 0, 20, 1, () => d.bg.blur, (v) => { d.bg.blur = v; })),
+    h("div", { class: "field" }, h("label", { text: t("look_shape") }), shapeBox),
+    h("div", { class: "two" }, color("fx-c1", t("look_c1"), "c1"), color("fx-c2", t("look_c2"), "c2")),
+    h("div", { class: "two" }, range("fx-n", t("look_count"), 0, 150, 5, () => d.fx.count, (v) => { d.fx.count = v; }), range("fx-s", t("look_speed"), 0.2, 3, 0.1, () => d.fx.speed, (v) => { d.fx.speed = Math.round(v * 10) / 10; }), range("fx-z", t("look_size"), 0.5, 3, 0.1, () => d.fx.size, (v) => { d.fx.size = Math.round(v * 10) / 10; })),
+    h("div", { class: "field" }, h("label", { class: "opt", for: "hero-auto" }, auto, t("look_auto")), range("hero-ev", t("look_every"), 3, 12, 1, () => d.hero.every, (v) => { d.hero.every = v; })),
+    h("div", { class: "acts" }, saveBtn, resetBtn), m);
+}
+function persist(list) { localStorage.setItem("nv-games", JSON.stringify(list)); }
+function fileToData(f, max, qual) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(f);
+    img.onload = () => {
+      const s = Math.min(1, (max || 1200) / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", qual || 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); };
+    img.src = u;
+  });
+}
+function exportSite() {
+  const c = document.documentElement.cloneNode(true);
+  c.querySelector("#app").replaceChildren();
+  c.querySelector("#pw").textContent = JSON.stringify(pwHash());
+  ["bg", "fx", "glow", "prog"].forEach((id) => { const el = c.querySelector("#" + id); if (el) { el.removeAttribute("style"); if (id === "fx") { el.removeAttribute("width"); el.removeAttribute("height"); } } });
+  c.querySelector("#cfg").textContent = JSON.stringify(cfg).replace(/</g, "\\u003c");
+  c.querySelector("#seed").textContent = JSON.stringify(games).replace(/</g, "\\u003c");
+  const a = h("a", { href: URL.createObjectURL(new Blob(["<!doctype html>\n" + c.outerHTML], { type: "text/html" })), download: "nebula-vault.html" });
+  document.body.append(a); a.click(); a.remove();
+}
+const httpsOnly = (u) => (typeof u === "string" && /^https:\/\//i.test(u.trim())) ? u.trim() : "";
+function hue(s) { let x = 0; for (const c of String(s)) x = (x * 31 + c.codePointAt(0)) % 360; return x; }
+function art(title, cls) {
+  const hh = [38, 160, 350, 215, 280, 22][hue(title) % 6];
+  const el = h("div", { class: cls });
+  el.style.background = "linear-gradient(135deg, hsl(" + hh + " 62% 34%), hsl(" + ((hh + 30) % 360) + " 70% 12%))";
+  el.append(h("span", { class: "mono", text: Array.from(String(title).trim())[0] || "?" }));
+  return el;
+}
+function coverEl(g, cls) {
+  if (g.cover && ID_RE.test(g.cover)) {
+    const box = h("div", { class: cls }, h("img", { src: blob(g.cover), alt: g.title || "", loading: "lazy" }));
+    return box;
+  }
+  return art(g.title || "?", cls);
+}
+function gDesc(g) { return (lang === "ar" ? (g.desc_ar || g.desc_en) : (g.desc_en || g.desc_ar)) || ""; }
+
+/* routing */
+function route() {
+  const r = decodeURIComponent((location.hash || "").slice(1));
+  if (r.startsWith("game-")) return { name: "game", id: r.slice(5) };
+  if (r === "admin") return { name: "admin" };
+  if (r === "admin-new") return { name: "form", id: null };
+  if (r.startsWith("admin-edit-")) return { name: "form", id: r.slice(11) };
+  return { name: "home" };
+}
+
+function applyLang() {
+  document.getElementById("root").setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+  document.documentElement.lang = lang;
+  document.title = t("brand");
+}
+
+function topbar() {
+  const r = route();
+  return h("header", { class: "bar" },
+    h("a", { class: "brand", href: "#", onclick: (e) => { const n = Date.now(); taps = taps.filter((x, k, a) => true); if (taps.length && n - taps[taps.length - 1] > 1600) taps = []; taps.push(n); if (taps.length >= 5) { taps = []; e.preventDefault(); openAdmin(); } } }, h("i"), t("brand")),
+    h("nav", { class: "nav" },
+      h("a", { class: "btn", href: "#" }, t("games")),
+      adminOn ? h("a", { class: "btn" + (r.name === "admin" || r.name === "form" ? " primary" : ""), href: "#admin" }, t("admin")) : null,
+      h("button", { class: "btn", type: "button", id: "lang-btn", onclick: () => {
+        lang = lang === "ar" ? "en" : "ar";
+        try { localStorage.setItem("nv-lang", lang); } catch (e) {}
+        render(true);
+      } }, lang === "ar" ? "English" : "العربية")));
+}
+
+/* home */
+function featureEl(g) {
+  const d = gDesc(g).replace(/\s+/g, " ").trim();
+  return h("a", { class: "feature", href: "#game-" + g.id },
+    h("div", { class: "f-art" }, coverEl(g, "cover")),
+    h("div", { class: "f-body" }, h("span", { class: "kick", text: t("feat") }), h("h2", { text: g.title || "—" }),
+      d ? h("p", { text: d.length > 170 ? d.slice(0, 170) + "…" : d }) : null,
+      h("div", { class: "tags" }, g.genre ? h("span", { class: "tag", text: g.genre }) : null, g.sample ? h("span", { class: "tag sample", text: t("sample") }) : null),
+      h("span", { class: "btn primary", text: t("view") })));
+}
+function cardEl(g, i) {
+  return h("a", { class: "card", href: "#game-" + g.id, style: "--i:" + Math.min(i, 12) },
+    h("div", { class: "cover-box" }, coverEl(g, "cover")),
+    h("div", { class: "meta" }, h("div", { class: "ttl" }, h("h3", { text: g.title || "—" }), h("span", { class: "go", text: "→" })),
+      h("div", { class: "tags" }, g.genre ? h("span", { class: "tag", text: g.genre }) : null, g.sample ? h("span", { class: "tag sample", text: t("sample") }) : null)));
+}
+function heroEl(list) {
+  const slides = list.slice(0, 6), n = slides.length; let i = 0;
+  const els = slides.map((g) => { const a = featureEl(g); a.classList.add("slide"); return a; });
+  const prog = h("div", { class: "hero-prog" });
+  const go = (k) => { i = (k + n) % n; paint(); arm(); };
+  const dots = slides.map((g, k) => h("button", { class: "dot", type: "button", "aria-label": String(k + 1), onclick: () => go(k) }));
+  const root = h("div", { class: "hero" }, h("div", { class: "hero-stack" }, els),
+    n > 1 ? [h("button", { class: "hero-arrow prev", type: "button", "aria-label": t("prev"), onclick: () => go(i - 1) }, "‹"),
+      h("button", { class: "hero-arrow next", type: "button", "aria-label": t("next"), onclick: () => go(i + 1) }, "›"),
+      h("div", { class: "hero-ctl" }, dots), prog] : null);
+  const auto = cfg.hero.auto && !reduce && n > 1, every = cfg.hero.every;
+  function paint() {
+    els.forEach((e, k) => { e.classList.toggle("on", k === i); e.setAttribute("aria-hidden", k === i ? "false" : "true"); e.tabIndex = k === i ? 0 : -1; });
+    dots.forEach((d, k) => d.classList.toggle("on", k === i));
+  }
+  function arm() {
+    clearInterval(heroTimer); prog.style.animation = "none";
+    if (!auto) return;
+    void prog.offsetWidth; prog.style.animation = "hp " + every + "s linear forwards";
+    heroTimer = setInterval(() => go(i + 1), every * 1000);
+  }
+  root.addEventListener("pointerenter", () => { if (!auto) return; clearInterval(heroTimer); prog.style.animationPlayState = "paused"; });
+  root.addEventListener("pointerleave", () => { if (auto) arm(); });
+  paint(); arm();
+  return root;
+}
+function goPage(p) {
+  page = p; renderGrid();
+  const g = document.getElementById("grid");
+  if (g) g.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+}
+function pagerKids(pages, total) {
+  if (pages <= 1) return [];
+  const btn = (label, p, on, dis, aria) => h("button", { class: "pg" + (on ? " on" : ""), type: "button", disabled: dis, "aria-label": aria || null, "aria-current": on ? "page" : null, onclick: () => goPage(p) }, label);
+  const kids = [btn("‹", page - 1, false, page <= 1, t("prev"))];
+  const want = Array.from(new Set([1, pages, page - 1, page, page + 1])).filter((p) => p >= 1 && p <= pages).sort((a, b) => a - b);
+  let last = 0;
+  for (const p of want) {
+    if (p - last > 1) kids.push(h("span", { class: "pg-gap", text: "…" }));
+    kids.push(btn(String(p), p, p === page)); last = p;
+  }
+  kids.push(btn("›", page + 1, false, page >= pages, t("next")));
+  const from = (page - 1) * PER + 1, to = Math.min(total, page * PER);
+  kids.push(h("div", { class: "pg-info", text: from + "–" + to + " / " + total }));
+  return kids;
+}
+function renderGrid() {
+  const grid = document.getElementById("grid"); if (!grid) return;
+  const feat = document.getElementById("feat"), chipBox = document.getElementById("chips"), pager = document.getElementById("pager");
+  const genres = Array.from(new Set(games.map(g => (g.genre || "").trim()).filter(Boolean)));
+  if (genre && genres.indexOf(genre) < 0) genre = "";
+  chipBox.replaceChildren(...(genres.length ? [t("all")].concat(genres) : []).map((gn, i) => {
+    const val = i === 0 ? "" : gn;
+    return h("button", { class: "chip" + (genre === val ? " on" : ""), type: "button", onclick: () => { genre = val; page = 1; renderGrid(); } }, gn);
+  }));
+  const needle = q.trim().toLowerCase();
+  const list = games.filter(g => (!genre || (g.genre || "").trim() === genre) && (!needle || String(g.title || "").toLowerCase().includes(needle)));
+  clearInterval(heroTimer); feat.replaceChildren(); pager.replaceChildren();
+  if (!games.length) {
+    grid.replaceChildren(h("div", { class: "state", style: "grid-column:1/-1" },
+      h("h2", { text: t("empty_t") }), h("p", { text: t("empty_p") }),
+      adminOn ? h("a", { class: "btn primary", href: "#admin-new" }, t("add_first")) : null));
+    return;
+  }
+  if (!list.length) { grid.replaceChildren(h("div", { class: "state", style: "grid-column:1/-1" }, t("noresult"))); return; }
+  if (!needle && !genre) feat.append(heroEl(games));
+  const pages = Math.max(1, Math.ceil(list.length / PER));
+  if (page > pages) page = pages;
+  grid.replaceChildren(...list.slice((page - 1) * PER, page * PER).map((g, i) => cardEl(g, i)));
+  pager.replaceChildren(...pagerKids(pages, list.length));
+}
+let wired = false;
+function wireCards() {
+  if (wired) return; wired = true;
+  const grid = document.getElementById("app");
+  grid.addEventListener("pointermove", (e) => {
+    const c = e.target.closest && e.target.closest(".card, .feature"); if (!c) return;
+    const r = c.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    c.style.setProperty("--mx", x + "px"); c.style.setProperty("--my", y + "px");
+    if (!reduce) { c.style.setProperty("--rx", ((y / r.height - .5) * -9) + "deg"); c.style.setProperty("--ry", ((x / r.width - .5) * 9) + "deg"); }
+  });
+  grid.addEventListener("pointerout", (e) => {
+    const c = e.target.closest && e.target.closest(".card, .feature");
+    if (c && !c.contains(e.relatedTarget)) { c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }
+  });
+}
+function viewHome() {
+  const search = h("input", { class: "search", id: "search", type: "search", placeholder: t("search"), value: q, "aria-label": t("search"),
+    oninput: (e) => { q = e.target.value; page = 1; renderGrid(); } });
+  $app.replaceChildren(topbar(),
+    h("section", { class: "intro" }, h("div", { class: "eyebrow" }, h("b", { text: String(games.length).padStart(2, "0") }), h("span", { text: t("count") })), h("h1", { text: t("tagline") }), h("p", { text: t("sub") })),
+    h("div", { class: "tools" }, search, h("div", { class: "chips", id: "chips" })),
+    h("div", { id: "feat" }),
+    h("div", { class: "grid", id: "grid" }),
+    h("nav", { class: "pager", id: "pager", "aria-label": "Pages" }),
+    h("p", { class: "foot" }, t("foot"), " · ", complaintsLink(), " · ", h("a", { href: "#admin", id: "admin-link" }, t("admin_link")), h("span", { id: "c-note", class: "note", style: "display:block;margin-top:6px" })));
+  wireCards(); renderGrid();
+}
+
+/* game page */
+function reqBox(title, cls, o) {
+  o = o || {};
+  const keys = ["os", "cpu", "ram", "gpu", "storage"].filter(k => o[k]);
+  if (!keys.length) return null;
+  const dl = h("dl");
+  keys.forEach(k => { dl.append(h("dt", { text: t(k) }), h("dd", { text: o[k] })); });
+  return h("div", { class: "req " + cls }, h("h3", { text: title }), dl);
+}
+function viewGame(id) {
+  const g = games.find(x => x.id === id);
+  if (!loaded || !g) {
+    $app.replaceChildren(topbar(), h("a", { class: "back", href: "#" }, h("span", { text: "←" }), t("back")),
+      h("div", { class: "state" }, !loaded ? (failed ? t("unreachable") : t("loading")) : t("notfound")));
+    return;
+  }
+  const kids = [topbar(), h("a", { class: "back", href: "#" }, h("span", { text: "←" }), t("back")),
+    coverEl(g, "banner"),
+    h("div", { class: "gh" }, h("h1", { text: g.title || "—" }), g.genre ? h("span", { class: "tag", text: g.genre }) : null, g.sample ? h("span", { class: "tag sample", text: t("sample") }) : null)];
+  const d = gDesc(g);
+  if (d) kids.push(h("section", { class: "sec" }, h("h2", { text: t("desc") }), h("p", { class: "desc", text: d })));
+  const rmin = reqBox(t("min"), "min", g.min), rrec = reqBox(t("rec"), "rec", g.rec);
+  if (rmin || rrec) kids.push(h("section", { class: "sec" }, h("h2", { text: t("req") }), h("div", { class: "reqs" }, rmin, rrec)));
+  const shots = (Array.isArray(g.shots) ? g.shots : []).filter(s => ID_RE.test(s));
+  if (shots.length) {
+    const sc = h("div", { class: "shots", tabindex: "0", "aria-label": t("shots") }, shots.map(s => h("div", { class: "shot" }, h("img", { src: blob(s), alt: g.title || "", loading: "lazy" }))));
+    const step = (dir) => sc.scrollTo({ left: sc.scrollLeft + dir * sc.clientWidth * .8 * (lang === "ar" ? -1 : 1), behavior: reduce ? "auto" : "smooth" });
+    sc.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { e.preventDefault(); sc.scrollTo({ left: sc.scrollLeft + sc.clientWidth * .8, behavior: "smooth" }); } if (e.key === "ArrowLeft") { e.preventDefault(); sc.scrollTo({ left: sc.scrollLeft - sc.clientWidth * .8, behavior: "smooth" }); } });
+    kids.push(h("section", { class: "sec" }, h("h2", { text: t("shots") }), sc,
+      shots.length > 1 ? h("div", { class: "snav" }, h("button", { class: "btn", type: "button", onclick: () => step(-1) }, t("prev")), h("button", { class: "btn", type: "button", onclick: () => step(1) }, t("next"))) : null));
+  }
+  const url = httpsOnly(g.url);
+  kids.push(h("section", { class: "dl" },
+    h("p", { text: url ? t("dl_note") : t("no_link") }),
+    url ? h("a", { class: "btn primary", href: url, target: "_blank", rel: "noopener noreferrer" }, t("download") + " · " + (g.title || "")) : h("button", { class: "btn", disabled: true, type: "button" }, t("download"))));
+  $app.replaceChildren(...kids);
+  window.scrollTo(0, 0);
+}
+
+/* admin */
+let confirmId = null;
+function viewLocked() {
+  $app.replaceChildren(topbar(), h("div", { class: "state" }, h("h2", { text: t("locked") }), h("p", { text: t("locked_p") }), h("a", { class: "btn", href: "#" }, t("view_site"))));
+}
+function viewAdmin() {
+  if (!canEdit) return viewLocked();
+  const rows = games.map(g => {
+    const th = g.cover && ID_RE.test(g.cover) ? h("div", { class: "th" }, h("img", { src: blob(g.cover), alt: "" })) : art(g.title || "?", "th");
+    const del = confirmId === g.id
+      ? [h("button", { class: "btn danger", type: "button", onclick: () => { const next = games.filter(x => x.id !== g.id); try { persist(next); games = next; } catch (e) {} confirmId = null; render(); } }, t("confirm")),
+         h("button", { class: "btn", type: "button", onclick: () => { confirmId = null; render(); } }, t("cancel"))]
+      : [h("button", { class: "btn danger", type: "button", onclick: () => { confirmId = g.id; render(); } }, t("del"))];
+    return h("div", { class: "row" },
+      h("div", { class: "nm" }, th, h("b", { text: g.title || "—" })),
+      h("div", { class: "acts" }, h("a", { class: "btn", href: "#game-" + g.id }, t("games")), h("a", { class: "btn", href: "#admin-edit-" + g.id }, t("edit")), del));
+  });
+  $app.replaceChildren(topbar(),
+    h("div", { class: "row", style: "border:0" }, h("h1", { style: "font-family:var(--font-display);margin:0;font-size:1.7rem", text: t("a_title") }), h("div", { class: "acts" }, h("a", { class: "btn primary", href: "#admin-new" }, "+ " + t("add")), h("button", { class: "btn", type: "button", onclick: exportSite }, t("export")), h("button", { class: "btn", type: "button", onclick: () => { try { sessionStorage.removeItem("nv-ok"); } catch (e) {} adminOn = false; location.hash = ""; render(true); } }, t("lock")))),
+    h("p", { class: "note", style: "margin-bottom:12px", text: t("admin_note") }),
+    h("div", { class: "panel" }, loaded ? (rows.length ? rows : h("p", { class: "note", text: t("empty_p") })) : h("p", { class: "note", text: failed ? t("unreachable") : t("loading") })), lookPanel(), cfgPanel(), pwPanel());
+}
+
+let formState = null;
+function viewForm(id) {
+  if (!canEdit) return viewLocked();
+  if (id && !loaded) { $app.replaceChildren(topbar(), h("div", { class: "state", text: failed ? t("unreachable") : t("loading") })); return; }
+  const g = id ? games.find(x => x.id === id) : null;
+  if (id && !g) { $app.replaceChildren(topbar(), h("div", { class: "state", text: t("notfound") })); return; }
+  formState = { id: id, cover: g && g.cover || "", shots: Array.isArray(g && g.shots) ? g.shots.slice() : [], created: g && g.createdAt || 0 };
+  const val = (o, k) => (o && o[k]) || "";
+  const inp = (fid, label, v, extra) => h("div", { class: "field" }, h("label", { for: fid, text: label }), h("input", Object.assign({ class: "inp", id: fid, value: v }, extra || {})));
+  const reqSet = (p, label, o, cls) => h("fieldset", { class: "fs " + cls }, h("legend", { text: label }),
+    inp(p + "-os", t("os"), val(o, "os")), inp(p + "-cpu", t("cpu"), val(o, "cpu")), inp(p + "-ram", t("ram"), val(o, "ram")), inp(p + "-gpu", t("gpu"), val(o, "gpu")), inp(p + "-storage", t("storage"), val(o, "storage")));
+  const coverPrev = h("div", { class: "thumbs", id: "cover-prev" });
+  const shotsPrev = h("div", { class: "thumbs", id: "shots-prev" });
+  const msg = h("div", { class: "msg", id: "msg", role: "status" });
+  const drawCover = () => { coverPrev.replaceChildren(...(formState.cover ? [h("div", { class: "thumb" }, h("img", { src: blob(formState.cover), alt: "" }), h("button", { type: "button", "aria-label": t("del"), onclick: () => { formState.cover = ""; drawCover(); } }, "×"))] : [])); };
+  const drawShots = () => { shotsPrev.replaceChildren(...formState.shots.map((s, i) => h("div", { class: "thumb" }, h("img", { src: blob(s), alt: "" }), h("button", { type: "button", "aria-label": t("del"), onclick: () => { formState.shots.splice(i, 1); drawShots(); } }, "×")))); };
+  const upload = async (files, onId) => {
+    for (const f of files) {
+      msg.className = "msg"; msg.textContent = t("uploading");
+      try { onId(await fileToData(f)); msg.textContent = ""; }
+      catch (e) { msg.className = "msg err"; msg.textContent = t("err_up"); }
+    }
+  };
+  const coverIn = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", id: "cover-file", class: "inp", onchange: async (e) => { const fs = Array.from(e.target.files || []); await upload(fs.slice(0, 1), (i) => { formState.cover = i; drawCover(); }); e.target.value = ""; } });
+  const shotsIn = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif", multiple: true, id: "shots-file", class: "inp", onchange: async (e) => { const fs = Array.from(e.target.files || []); await upload(fs, (i) => { formState.shots.push(i); drawShots(); }); e.target.value = ""; } });
+  const saveBtn = h("button", { class: "btn primary", type: "button", id: "save-btn", onclick: async () => {
+    const v = (x) => document.getElementById(x).value.trim();
+    const name = v("f-title");
+    msg.className = "msg err";
+    if (!name) { msg.textContent = t("f_name_req"); return; }
+    const url = v("f-url");
+    if (url && !httpsOnly(url)) { msg.textContent = t("f_url_bad"); return; }
+    const pack = (p) => ({ os: v(p + "-os"), cpu: v(p + "-cpu"), ram: v(p + "-ram"), gpu: v(p + "-gpu"), storage: v(p + "-storage") });
+    const gid = formState.id || ("g" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    const data = { title: name, genre: v("f-genre"), desc_en: document.getElementById("f-en").value.trim(), desc_ar: document.getElementById("f-ar").value.trim(), url: url,
+      cover: formState.cover, shots: formState.shots, min: pack("min"), rec: pack("rec"), sample: false, createdAt: formState.created || Date.now() };
+    saveBtn.disabled = true; msg.className = "msg"; msg.textContent = t("saving");
+    try { data.id = gid; const next = games.filter(x => x.id !== gid); next.unshift(data); next.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)); persist(next); games = next; location.hash = "#admin"; }
+    catch (e) { saveBtn.disabled = false; msg.className = "msg err"; msg.textContent = t("err_save"); }
+  } }, t("save"));
+  $app.replaceChildren(topbar(),
+    h("a", { class: "back", href: "#admin" }, h("span", { text: "←" }), t("a_title")),
+    h("h1", { style: "font-family:var(--font-display);margin:6px 0 18px;font-size:1.7rem", text: g ? t("edit_game") : t("new_game") }),
+    h("div", { class: "panel form" },
+      h("div", { class: "two" }, inp("f-title", t("f_title"), val(g, "title")), inp("f-genre", t("f_genre"), val(g, "genre"))),
+      h("div", { class: "field" }, h("label", { for: "f-en", text: t("f_en") }), h("textarea", { class: "inp", id: "f-en", dir: "ltr", text: val(g, "desc_en") })),
+      h("div", { class: "field" }, h("label", { for: "f-ar", text: t("f_ar") }), h("textarea", { class: "inp", id: "f-ar", dir: "rtl", text: val(g, "desc_ar") })),
+      h("div", { class: "two" }, reqSet("min", t("min"), g && g.min, "min"), reqSet("rec", t("rec"), g && g.rec, "rec")),
+      h("div", { class: "field" }, h("label", { for: "cover-file", text: t("f_cover") }), coverIn, coverPrev),
+      h("div", { class: "field" }, h("label", { for: "shots-file", text: t("f_shots") }), shotsIn, shotsPrev),
+      inp("f-url", t("f_url"), val(g, "url"), { type: "url", dir: "ltr", placeholder: "https://" }),
+      h("div", { class: "acts" }, saveBtn, h("a", { class: "btn", href: "#admin" }, t("cancel"))), msg));
+  drawCover(); drawShots();
+  window.scrollTo(0, 0);
+}
+
+/* render */
+let lastKey = "";
+function render(force) {
+  clearInterval(heroTimer); applyLook(cfg);
+  applyLang();
+  const r = route();
+  if (r.name === "admin" || r.name === "form") { if (!unlocked()) return viewLogin(); adminOn = true; }
+  if (r.name === "form") { const k = "form:" + r.id + ":" + lang; if (!force && k === lastKey) return; lastKey = k; return viewForm(r.id); }
+  lastKey = "";
+  if (r.name === "game") return viewGame(r.id);
+  if (r.name === "admin") return viewAdmin();
+  return viewHome();
+}
+function onData() {
+  const r = route();
+  if (r.name === "home") { if (document.getElementById("grid")) { renderGrid(); } else render(); }
+  else if (r.name === "form") { if (!lastKey) render(); else if (canEdit && !document.getElementById("f-title")) { lastKey = ""; render(); } }
+  else render();
+}
+window.addEventListener("hashchange", () => { lastKey = ""; render(); });
+function fxInit() {
+  const cv = document.getElementById("fx"), gl = document.getElementById("glow"), pg = document.getElementById("prog");
+  if (pg) addEventListener("scroll", () => { const d = document.documentElement, m = d.scrollHeight - innerHeight; pg.style.transform = "scaleX(" + (m > 0 ? d.scrollTop / m : 0) + ")"; }, { passive: true });
+  if (reduce || !cv || !cv.getContext) { applyLook(cfg); return; }
+  if (gl) {
+    addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; gl.style.opacity = "1"; gl.style.transform = "translate(" + (e.clientX - 250) + "px," + (e.clientY - 250) + "px)"; });
+    document.addEventListener("pointerleave", () => { gl.style.opacity = "0"; });
+  }
+  const cx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
+  let W = 0, H = 0, P = [], fx = cfg.fx, run = false, raf = 0, lastKey = "", rgb1 = [232, 185, 76], rgb2 = [248, 220, 138];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const rgbOf = (x) => { const n = parseInt(x.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const col = (o, a) => { const c = o.c ? rgb2 : rgb1; return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; };
+  const mk = (init, i) => {
+    const z = fx.size, sh = fx.shape, o = { x: rnd(0, W), y: init ? rnd(0, H) : H + 40, p: rnd(0, 6.28), a: rnd(.25, .75), c: i % 2, rot: rnd(0, 6.28), rv: rnd(-.012, .012) };
+    if (sh === "dust") { o.r = rnd(.5, 2) * z; o.vy = rnd(.1, .35); o.vx = rnd(-.08, .08); }
+    else if (sh === "stars") { o.r = rnd(3, 8) * z; o.vy = rnd(.03, .14); o.vx = rnd(-.05, .05); }
+    else if (sh === "diamonds") { o.r = rnd(8, 24) * z; o.vy = rnd(.08, .3); o.vx = rnd(-.12, .12); o.a = rnd(.14, .38); }
+    else if (sh === "orbs") { o.r = rnd(60, 180) * z; o.vy = rnd(.04, .16); o.vx = rnd(-.1, .1); o.a = rnd(.06, .16); if (!init) o.y = H + o.r; }
+    else { o.r = rnd(60, 200) * z; o.vy = rnd(.5, 1.4); o.vx = rnd(.15, .5); o.a = rnd(.08, .25); if (!init) o.y = H + o.r; }
+    return o;
+  };
+  const build = () => {
+    P = []; if (fx.shape === "off") return;
+    const f = { dust: 1, stars: .6, diamonds: .35, orbs: .12, streaks: .3 }[fx.shape] || 1;
+    const n = Math.round(fx.count * f * Math.min(1, W / 1100) + (fx.count > 0 ? 1 : 0));
+    for (let i = 0; i < n; i++) P.push(mk(true, i));
+  };
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; cx.setTransform(dpr, 0, 0, dpr, 0, 0); build(); };
+  function draw() {
+    cx.clearRect(0, 0, W, H);
+    const sp = fx.speed, sh = fx.shape;
+    for (const o of P) {
+      o.p += .012 * sp; o.rot += o.rv * sp; o.y -= o.vy * sp; o.x += (o.vx + Math.sin(o.p) * .15) * sp;
+      const lim = (sh === "orbs" || sh === "streaks") ? o.r * 1.2 : 24;
+      if (o.y < -lim || o.x > W + lim || o.x < -lim) { Object.assign(o, mk(false, o.c)); continue; }
+      if (sh === "dust") {
+        cx.beginPath(); cx.arc(o.x, o.y, o.r, 0, 6.283); cx.fillStyle = col(o, o.a * (.6 + .4 * Math.sin(o.p * 3))); cx.shadowColor = col(o, .8); cx.shadowBlur = 8; cx.fill(); cx.shadowBlur = 0;
+      } else if (sh === "stars") {
+        const r = o.r * (.7 + .3 * Math.sin(o.p * 3));
+        cx.save(); cx.translate(o.x, o.y); cx.rotate(o.rot); cx.beginPath(); cx.moveTo(0, -r); cx.quadraticCurveTo(0, 0, r, 0); cx.quadraticCurveTo(0, 0, 0, r); cx.quadraticCurveTo(0, 0, -r, 0); cx.quadraticCurveTo(0, 0, 0, -r); cx.closePath();
+        cx.fillStyle = col(o, o.a); cx.shadowColor = col(o, .9); cx.shadowBlur = 10; cx.fill(); cx.restore();
+      } else if (sh === "diamonds") {
+        cx.save(); cx.translate(o.x, o.y); cx.rotate(o.rot); cx.beginPath(); cx.moveTo(0, -o.r); cx.lineTo(o.r * .7, 0); cx.lineTo(0, o.r); cx.lineTo(-o.r * .7, 0); cx.closePath();
+        cx.fillStyle = col(o, o.a * .18); cx.fill(); cx.strokeStyle = col(o, o.a); cx.lineWidth = 1.2; cx.stroke(); cx.restore();
+      } else if (sh === "orbs") {
+        const g = cx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r); g.addColorStop(0, col(o, o.a)); g.addColorStop(1, col(o, 0));
+        cx.fillStyle = g; cx.beginPath(); cx.arc(o.x, o.y, o.r, 0, 6.283); cx.fill();
+      } else {
+        const g = cx.createLinearGradient(o.x, o.y, o.x + o.r * .35, o.y - o.r); g.addColorStop(0, col(o, 0)); g.addColorStop(.5, col(o, o.a)); g.addColorStop(1, col(o, 0));
+        cx.strokeStyle = g; cx.lineWidth = 1.4 * fx.size; cx.beginPath(); cx.moveTo(o.x, o.y); cx.lineTo(o.x + o.r * .35, o.y - o.r); cx.stroke();
+      }
+    }
+  }
+  function loop() { if (!run) return; draw(); raf = requestAnimationFrame(loop); }
+  const start = () => { if (run) return; run = true; loop(); };
+  const stop = () => { run = false; cancelAnimationFrame(raf); cx.clearRect(0, 0, W, H); };
+  fxState = { configure(f) {
+    const key = JSON.stringify(f); if (key === lastKey) return; lastKey = key;
+    fx = Object.assign({}, f); rgb1 = rgbOf(fx.c1); rgb2 = rgbOf(fx.c2); build();
+    if (!P.length) stop(); else start();
+  } };
+  addEventListener("resize", () => { lastKey = ""; size(); applyLook(cfg); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { cancelAnimationFrame(raf); run = false; } else if (P.length) start(); });
+  size(); applyLook(cfg);
+}
+(function init() {
+  let seed = [], local = null;
+  try { seed = JSON.parse(document.getElementById("seed").textContent) || []; } catch (e) {}
+  try { local = JSON.parse(localStorage.getItem("nv-games") || "null"); } catch (e) {}
+  games = (Array.isArray(local) ? local : seed).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  let ea = null, lo = null;
+  try { ea = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
+  try { lo = JSON.parse(localStorage.getItem("nv-cfg") || "null"); } catch (e) {}
+  cfg = mergeCfg(ea, lo);
+  render();
+  fxInit();
+})();
+</script>
+</body></html>
